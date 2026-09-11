@@ -67,20 +67,10 @@ local function delete_bufs(split_bufnr)
   end
 end
 
----Return the currently selected tree.
----Nil if the split is not a valid window or the window is not in the current tabpage.
----@preturn tree? NuiTree
+---Return the currently selected tree. Nil if the split is not a valid window.
+---@return NuiTree? tree
 local get_current_tree = function()
   if M.split == nil or not (M.split.winid and vim.api.nvim_win_is_valid(M.split.winid)) then
-    return
-  end
-  local win_in_tabpage = false
-  for _, i in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-    if i == M.split.winid then
-      win_in_tabpage = true
-    end
-  end
-  if not win_in_tabpage then
     return
   end
   if M.current_view_type == "discussions" then
@@ -210,16 +200,35 @@ M.open = function(callback, view_type)
 
   -- Where a line wraps depends on the window width, so a resize has to redraw the
   -- indentation of the wrapped lines. The buffer's contents do not change, so the tree
-  -- needs no re-render.
-  vim.api.nvim_create_autocmd({ "WinResized", "FocusGained" }, {
+  -- needs no re-render. A window in another tab is only resized when its tab is
+  -- entered again, and that fires WinResized too.
+  vim.api.nvim_create_autocmd("WinResized", {
     callback = function()
-      virtual_indent.apply(get_current_tree())
+      if M.split and vim.tbl_contains(vim.v.event.windows, M.split.winid) then
+        virtual_indent.apply(get_current_tree())
+      end
     end,
     desc = "Re-apply virtual indentation in discussion tree",
     group = indent_group,
   })
+  -- These options change where lines wrap: whether they wrap and where they may break, how
+  -- many columns the number, sign, fold and status columns take from the text, and how wide
+  -- tabs are drawn.
   vim.api.nvim_create_autocmd("OptionSet", {
-    pattern = { "wrap", "breakat", "number", "relativenumber", "signcolumn" },
+    pattern = {
+      "wrap",
+      "breakat",
+      "number",
+      "relativenumber",
+      "numberwidth",
+      "signcolumn",
+      "foldcolumn",
+      "statuscolumn",
+      "tabstop",
+      "vartabstop",
+      "list",
+      "listchars",
+    },
     callback = function()
       virtual_indent.apply(get_current_tree())
     end,
@@ -958,6 +967,7 @@ M.switch_view_type = function(override)
   local winopts = u.merge(state.settings.discussion_tree.winopts, {
     -- These are required to make the virtual indentation work
     breakindent = false,
+    conceallevel = 0,
     linebreak = true,
     showbreak = "NONE",
   })
