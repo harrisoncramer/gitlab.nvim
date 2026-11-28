@@ -118,6 +118,28 @@ M.browse_commits = function()
   M.history_tabid = vim.api.nvim_get_current_tabpage()
 end
 
+---Reopen an open commit browser on the MR's current diff refs, e.g. after a rebase.
+M.reload_history = function()
+  if M.history_tabid == nil or not vim.api.nvim_tabpage_is_valid(M.history_tabid) then
+    return
+  end
+  state.load_new_state("info", function()
+    local old_tabid = M.history_tabid
+    local current_tabid = vim.api.nvim_get_current_tabpage()
+    -- Open the new browser before closing the old one: the old tab may be the last one.
+    M.history_tabid = nil
+    M.browse_commits()
+    if M.history_tabid == nil then
+      M.history_tabid = old_tabid
+      return
+    end
+    vim.cmd.tabclose(vim.api.nvim_tabpage_get_number(old_tabid))
+    if current_tabid ~= old_tabid and vim.api.nvim_tabpage_is_valid(current_tabid) then
+      vim.api.nvim_set_current_tabpage(current_tabid)
+    end
+  end)
+end
+
 ---Close the reviewer, clean up, and shut down the Go server.
 ---@param opts? CloseReviewerOpts
 M.close = function(opts)

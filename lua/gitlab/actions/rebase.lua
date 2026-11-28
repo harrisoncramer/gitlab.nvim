@@ -62,6 +62,7 @@ local on_pull_exit = function(result, err)
     if reviewer.tabid ~= nil then
       reviewer.reload()
     end
+    reviewer.reload_history()
   elseif err ~= nil then
     require("gitlab.utils").notify(err, vim.log.levels.ERROR)
   end
