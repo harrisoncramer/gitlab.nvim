@@ -145,6 +145,19 @@ require("gitlab").setup({
 }
 ```
 
+If you are logged in with the [GitLab CLI](https://gitlab.com/gitlab-org/cli) (`glab`),
+you can use that login, including OAuth, instead of creating a token:
+```lua
+require("gitlab").setup({
+  connection_settings = {
+    credential_helper = { "glab", "auth", "credential-helper" },
+  },
+})
+```
+The command is run again when the token expires. It takes precedence over
+`auth_token` and `GITLAB_TOKEN`. For a self-hosted instance, still set the
+`gitlab_url`: it must match the instance that the token belongs to.
+
 For more settings, see `:h gitlab.nvim.connecting-to-gitlab`
 
 ## Keybindings

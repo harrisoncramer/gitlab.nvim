@@ -54,14 +54,19 @@ func (l LoggingServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func logRequest(prefix string, r *http.Request) {
 	file := openLogFile()
 	defer file.Close()
-	token := r.Header.Get("Private-Token")
-	r.Header.Set("Private-Token", "REDACTED")
+	header := r.Header
+	r.Header = header.Clone()
+	for _, name := range []string{"Private-Token", "Authorization"} {
+		if r.Header.Get(name) != "" {
+			r.Header.Set(name, "REDACTED")
+		}
+	}
 	res, err := httputil.DumpRequest(r, true)
 	if err != nil {
 		log.Fatalf("Error dumping request: %v", err)
 		os.Exit(1)
 	}
-	r.Header.Set("Private-Token", token)
+	r.Header = header
 	fmt.Fprintf(file, "\n-- %s --\n%s\n", prefix, res) //nolint:errcheck
 }
 

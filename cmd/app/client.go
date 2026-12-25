@@ -82,7 +82,12 @@ func NewClient() (*Client, error) {
 	gitlabOptions = append(gitlabOptions, gitlab.WithHTTPClient(retryClient.HTTPClient))
 	gitlabOptions = append(gitlabOptions, gitlab.WithoutRetries())
 
-	client, err := gitlab.NewClient(pluginOptions.AuthToken, gitlabOptions...)
+	var authSource gitlab.AuthSource = gitlab.AccessTokenAuthSource{Token: pluginOptions.AuthToken}
+	if helper := pluginOptions.ConnectionSettings.CredentialHelper; len(helper) > 0 {
+		authSource = newCredentialHelperAuthSource(helper, pluginOptions.GitlabUrl)
+	}
+
+	client, err := gitlab.NewAuthSourceClient(authSource, gitlabOptions...)
 
 	if err != nil {
 		return nil, fmt.Errorf("failed to create client: %v", err)

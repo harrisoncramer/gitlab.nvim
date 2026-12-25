@@ -204,6 +204,19 @@ Here an example how to use a custom `auth_provider`:
   }
 <
 
+If you are logged in with the GitLab CLI (glab, https://gitlab.com/gitlab-org/cli),
+you can use that login, including OAuth, instead of creating a token:
+>lua
+  require("gitlab").setup({
+    connection_settings = {
+      credential_helper = { "glab", "auth", "credential-helper" },
+    },
+  })
+<
+The command is run again when the token expires. It takes precedence over
+`auth_token` and `GITLAB_TOKEN`. For a self-hosted instance, still set the
+`gitlab_url`: it must match the instance that the token belongs to.
+
 CONFIGURING THE PLUGIN                    *gitlab.nvim.configuring-the-plugin*
 
 Here is the default setup function. All of these values are optional, and if
@@ -233,6 +246,7 @@ you call this function with no values the defaults will be used:
       proxy = "", -- Configure a proxy URL to use when connecting to GitLab. Supports URL schemes: http, https, socks5
       insecure = false, -- Like curl's --insecure option, ignore bad x509 certificates on connection
       remote = "origin", -- The default remote that your MRs target
+      credential_helper = nil, -- Command that provides the token, e.g. { "glab", "auth", "credential-helper" }
     },
     keymaps = {
       disable_all = false, -- Disable all mappings created by the plugin
