@@ -16,6 +16,8 @@ type PluginOptions struct {
 		Proxy    string `json:"proxy"`
 		Insecure bool   `json:"insecure"`
 		Remote   string `json:"remote"`
+		// Command that prints the token as JSON, e.g. ["glab", "auth", "credential-helper"]
+		CredentialHelper []string `json:"credential_helper"`
 	} `json:"connection_settings"`
 }
 

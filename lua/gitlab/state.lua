@@ -84,6 +84,7 @@ M.settings = {
     proxy = "",
     insecure = false,
     remote = "origin",
+    credential_helper = nil,
   },
   attachment_dir = "",
   keymaps = {
@@ -525,7 +526,7 @@ M.set_plugin_configuration = function()
   M.settings.auth_token = token
   M.settings.gitlab_url = u.trim_slash(url or "https://gitlab.com")
 
-  if M.settings.auth_token == nil then
+  if M.settings.auth_token == nil and M.settings.connection_settings.credential_helper == nil then
     vim.notify(
       "Missing authentication token for Gitlab, please provide it as an environment variable or in the .gitlab.nvim file",
       vim.log.levels.ERROR

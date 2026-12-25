@@ -241,6 +241,7 @@
 ---@field proxy? string Proxy URL to use when connecting to GitLab. Supports URL schemes: http, https, socks5
 ---@field insecure? boolean Like curl's --insecure option, ignore bad x509 certificates on connection
 ---@field remote string The remote, "origin" by default
+---@field credential_helper? string[] Command that provides the token, e.g. { "glab", "auth", "credential-helper" }
 
 ---@class DebugSettings: table
 ---@field go_request? boolean Log the requests to Gitlab sent by the Go server
